@@ -1,0 +1,3 @@
+agency_id,agency_name,agency_url,agency_timezone,agency_lang,agency_phone,agency_fare_url,agency_email,agency_sort_order
+1,Bibus,http://www.bibus.fr,Europe/Paris,FR,02 98 80 30 30,,,0
+2,TAD Bibus,https://www.bibus.fr/services/transport-la-demande,Europe/Paris,FR,02 98 34 42 22,,,0

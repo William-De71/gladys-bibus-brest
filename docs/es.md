@@ -1,0 +1,86 @@
+# Bibus Brest
+
+## Presentación
+
+Esta integración trae la red **Bibus** a Gladys: las dos líneas de tranvía (A y B), el teleférico (C) y los autobuses de Brest métropole. Da las **próximas salidas, corregidas en tiempo real, con su retraso**, en las paradas que elijas (tres en el formulario, hasta 10 más con un botón), filtradas por línea y dirección. También sigue el **tráfico** de hasta seis líneas (normal, aviso de tráfico, alterado, muy alterado) según las alertas de Bibus: desvíos, paradas sin servicio, obras, la elevación del puente de Recouvrance. Cada parada y cada línea se convierte en un dispositivo para mostrar en un panel y usar en escenas.
+
+Los datos proceden de los **datos abiertos oficiales de Bibus**, publicados en `transport.data.gouv.fr` bajo la Licence Ouverte 2.0 (Etalab): sin cuenta ni clave. El **horario** (GTFS) se descarga una vez al día si cambió, y la integración lo guarda. El **tiempo real** (GTFS-RT) de toda la red se lee en **una sola petición para todas las paradas seguidas**, cada minuto por defecto (cada 10 minutos mientras ninguna parada anuncie nada en la próxima media hora, de noche). Las alertas se leen cada 5 minutos.
+
+Una salida se **sigue en tiempo real** poco antes de dejar su cabecera: se dan su hora estimada y su retraso. Antes es el **horario**, marcado «(teórico)». El teleférico C no tiene tiempo real: solo su horario. Se avisa de los **viajes suprimidos** y de las **paradas sin servicio** (desvíos); un tranvía o un autobús que ya ha dejado la parada deja de anunciarse, aunque fuera adelantado.
+
+Es una integración **en la nube**: contacta con `www.data.gouv.fr` y el almacenamiento de archivos de RATP Dev (horario), `proxy.transport.data.gouv.fr` (tiempo real, a través del punto de acceso nacional) y `notify.ratpdev.com` (alertas, el servidor de RATP Dev, cuya filial RD Brest explota la red). Nada más sale de tu red.
+
+## Requisitos
+
+- Gladys Assistant 5.3.0 o posterior.
+- Nada más: los datos abiertos de Bibus no piden cuenta ni clave.
+
+## Configuración
+
+| Campo                   | Qué escribir                                                                                                            |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Parada 1, 2, 3          | El nombre de la parada tal como aparece en ella («Liberté», «Jean Moulin») o el identificador de un andén («LIBE_TA»).  |
+| Línea                   | Solo esta línea: «A», «tram B», «2» o «téléphérique». Vacío: todas las líneas de la parada.                             |
+| Dirección               | Solo los destinos que contienen estas palabras: «Plouzané», «Gouesnou \| Guipavas». Vacío: los dos sentidos.            |
+| Líneas seguidas         | Las líneas cuyo tráfico sigues, seis como máximo: «A, B, C, 2».                                                         |
+| Lectura del tiempo real | Cada 30 segundos, cada minuto, cada 2 minutos o cada 5 minutos.                                                         |
+| Idioma de los textos    | Nombres de los dispositivos, resúmenes y salidas de las escenas. Los nombres de paradas y los avisos quedan en francés. |
+
+Una parada reúne los andenes de un mismo nombre en un mismo lugar: «Liberté» da los dos sentidos de los tranvías que pasan por allí. Si el mismo nombre existe en dos lugares («Brasserie»), forma dos paradas: escribe entonces el identificador de uno de sus andenes. El botón **Buscar una parada** da las paradas que contienen unas palabras, con los identificadores de sus andenes y sus líneas («Jean Moulin [J.MOULIN, MOULIN_1, MOULIN_2] → C, 2, 25, N1, N2»). Bastan unas palabras cuando una sola parada las contiene. Las estaciones de tranvía tienen sus propios andenes («LIBE_TA», «LIBE_TR»); el teleférico une «Jean Moulin» y «Ateliers». **Probar la conexión** vuelve a pedir el horario y lee al momento cada parada y cada línea.
+
+Una línea se escribe como en el vehículo: «A», «B» («tram A» también vale), «D», «2» (o «02»), «N1», «S40»… El teleférico es «C» («téléphérique» o «teleférico» también valen). Las líneas escolares («S40»…) se mantienen. Las líneas a demanda (91 a 97) no se ofrecen, y las paradas servidas solo con reserva (TAD Bibus) no se anuncian: nada dice que el autobús vaya a pasar.
+
+Más paradas que las tres del formulario (casa, trabajo, colegio…): **Añadir una parada** toma los mismos tres campos — parada, línea, dirección — y sigue hasta 10 paradas más. **Listar las paradas** muestra todas las paradas seguidas, numeradas; **Quitar una parada** toma ese número (o el nombre). Las paradas añadidas se guardan en la configuración de Gladys y siguen así sus copias de seguridad.
+
+## Uso
+
+### Dispositivos
+
+En la pestaña **Descubrir**, crea los dispositivos que quieras:
+
+- **Bibus \<parada\>**: la próxima salida en texto («A → Porte Gouesnou · 3 min (+2 min de retraso)»), la espera de la próxima salida y de la siguiente (minutos) y el retraso de la próxima (minutos, publicado solo si se sigue en tiempo real);
+- **Bibus tranvía A**, **Bibus teleférico C**, **Bibus línea 2**…: el tráfico en texto («Tráfico alterado: Ligne 2 - Déviation rue Anatole France») y el número de avisos de tráfico en curso.
+
+De noche, sin salida en las tres horas siguientes, el dispositivo muestra la primera salida de la mañana.
+
+### Tráfico
+
+Bibus publica **alertas**: un título, un texto, las líneas afectadas, sus periodos y a menudo el plano del desvío (un PDF en bibus.fr). Los emojis de los títulos se quitan; los del texto se quedan (❌ paradas sin servicio, ✅ paradas de sustitución). El estado de una línea viene de su alerta más grave en curso: **muy alterado** para una interrupción o un cierre, **alterado** para un desvío, paradas sin servicio o retrasos, **aviso de tráfico** si no (horarios de fiestas, la elevación del puente de Recouvrance anunciada durante dos días para una hora de corte); **normal** sin alerta. Una alerta que empieza en los tres días siguientes se muestra como «próxima». Los periodos son los que publica Bibus: una alerta «las noches del miércoles 2, jueves 3 y lunes 7 de diciembre» cuenta durante todo su periodo.
+
+### Widgets del panel
+
+![El widget de salidas Bibus en Jean Moulin y el widget del tráfico Bibus de los tranvías, el teleférico y líneas de autobús (ilustración generada, no una captura de pantalla)](https://raw.githubusercontent.com/William-De71/gladys-bibus-brest/main/docs/assets/widgets.es.png)
+
+- **Salidas Bibus**: las próximas salidas de una parada, en compacto. Una fila por línea y destino, con sus dos próximas salidas, cada una con su unidad («2 min · 17 min»; la hora a partir de una hora de espera: «23:55 · 00:05»). Una salida de otro día da su día («mañana 05:30») y se muestra entonces sola. Los viajes suprimidos en la próxima hora y las paradas sin servicio se muestran («7 min · suprimido 22:58 · 22 min») y ponen la fila en naranja, como un retraso de 5 minutos o más. Si una fila es demasiado larga, primero se quita la salida siguiente, luego las supresiones: la próxima salida siempre queda. El ajuste **Trayectos mostrados** fija el número de filas. Elige una parada seguida, o escribe cualquier parada (y una línea) en los ajustes del widget. Con **Varias paradas**, un widget muestra varios dispositivos de parada: los de una misma parada se reúnen bajo su nombre; para paradas distintas, cada parada empieza con una fila con su nombre.
+- **Tráfico Bibus**: el estado de cada línea, luego las alertas en curso y las de los tres días siguientes, con su periodo. Toca una tarjeta para el texto completo. Las líneas seguidas, las escritas en los ajustes, o los tranvías y el teleférico si no sigues ninguna.
+
+### Escenas
+
+Disparadores, una vez por cambio (la primera lectura solo sirve de referencia):
+
+- **Bibus: salida en breve**: una salida en una parada seguida sale dentro de 2, 3, 5, 10, 15 o 20 minutos, contados sobre su estimación en tiempo real.
+- **Bibus: salida suprimida**: un viaje de la próxima hora en una parada seguida está suprimido, o no da servicio a la parada.
+- **Bibus: línea alterada**: una línea seguida pasa a alterada o muy alterada.
+- **Bibus: fin de la incidencia**: ya no hay ninguna incidencia en curso en la línea.
+- **Bibus: nuevo aviso de tráfico**: Bibus publica una alerta sobre una línea seguida, en curso o próxima.
+
+Cada uno da una frase lista, `{{triggerEvent.data.summary}}`, y sus valores (línea, destino, hora, retraso, título, texto, inicio y fin…). Las acciones **Bibus: próximas salidas** y **Bibus: tráfico de una línea** devuelven el mismo tipo de valores, para ponerlos en un mensaje o probarlos en una condición.
+
+Ejemplos:
+
+- Cuando el tranvía A hacia Porte Plouzané sale de Liberté dentro de 10 minutos → poner en verde la lámpara de la entrada.
+- Cuando se suprime una salida de tu parada, o la línea 2 se desvía → enviar el resumen a tu teléfono antes de salir.
+- Cada día laborable a las 7:30 → leer las próximas salidas de tu parada y hacer que las anuncie el altavoz de la cocina.
+
+### Transporte
+
+Solo nube: los datos vienen de internet. El horario una vez al día, el tiempo real de toda la red en una petición, las alertas cada 5 minutos.
+
+## Solución de problemas
+
+- **«Desconocido o ambiguo»**: usa **Buscar una parada** y copia el nombre exacto o un identificador de andén (un nombre presente en dos lugares pide un identificador de andén); para una línea, su nombre como en el vehículo («A», «2», «N1»).
+- **«(teórico)» en una salida**: el viaje aún no se sigue en tiempo real, o Bibus no lo sigue (el teleférico C, algunas líneas de autobús); la hora es la del horario.
+- **Ninguna salida en la dirección escrita**: los destinos son los escritos en los vehículos («Porte Plouzané», «Technopôle», «P de Commerce via Liberté»); vacía la dirección para verlos todos.
+- **Falta una línea a demanda**: las líneas 91 a 97 y las paradas con reserva (TAD Bibus, +33 2 98 34 42 22) no se siguen.
+- **«Los datos abiertos de Bibus no responden»**: la integración vuelve a intentarlo en cada lectura; mientras tanto, las salidas vienen del horario guardado.
+- **Para avisar de un problema**: pulsa **Diagnóstico** y copia las líneas que empiezan por «Bibus diagnostic» de la pestaña Registros en una issue de GitHub o una respuesta en el foro, con las versiones de Gladys y de la integración.

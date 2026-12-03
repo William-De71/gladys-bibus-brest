@@ -1,0 +1,13 @@
+route_id,agency_id,route_short_name,route_long_name,route_desc,route_type,route_color,route_text_color,route_sort_order
+A,1,A,Porte de PLOUZANÉ - Portes de GOUESNOU / GUIPAVAS,,0,de007e,ffffff,1
+B,1,B,Gares - CHU La Cavale,,0,004f9e,ffffff,3
+C,1,C,Jean Moulin - Ateliers,,6,ea6758,ffffff,5
+D,1,D,Gares - Lambézellec,,3,007738,ffffff,6
+02,1,2,BREST Port de Commerce - BREST Fort Montbarey / PLOUZANÉ Technopôle,,3,ffe400,000000,20
+N1,1,N1,Les Îles - Le Bergot,,3,004f9e,ffffff,63
+N2,1,N2,BREST Les Îles - PLOUZANÉ Commerce,,3,004f9e,ffffff,64
+13,2,13,Le Bergot - Strasbourg Jaurès,,3,e62834,ffffff,130
+16,2,16,GUIPAVAS Aéroport Brest Bretagne - BREST Gare routière,,3,9cc42c,000000,160
+19,2,19,PLOUGASTEL-DAOULAS Ty ar Menez - BREST Liberté Foyer du Marin,,3,a25100,ffffff,190
+22,2,22,Liberté Foyer du Marin - Chevillotte,,3,56595f,ffffff,220
+91,2,91,Vali Hir - Centre funéraire,,3,f298ab,000000,910

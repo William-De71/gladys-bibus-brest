@@ -1,0 +1,18 @@
+Gladys Bibus Brest integration
+Copyright 2026 William Deren
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The timetable (GTFS), the real-time trip updates and the service alerts
+(GTFS-RT) come from the open data of Bibus, the public transport network of
+Brest métropole (operated by RD Brest, a subsidiary of RATP Dev), published
+on
+https://transport.data.gouv.fr/datasets/horaires-theoriques-et-temps-reel-des-bus-et-tramways-circulant-sur-le-territoire-de-brest-metropole
+under the Licence Ouverte / Open Licence 2.0 (Etalab):
+https://www.etalab.gouv.fr/licence-ouverte-open-licence/. Source: Bibus,
+Brest métropole. The widgets show the source (Bibus) and the time of each
+reading. The files under test/fixtures are extracts of these data, kept under
+the same licence.
+
+This community integration is not affiliated with, endorsed or sponsored by
+Bibus, RD Brest, RATP Dev or Brest métropole.
